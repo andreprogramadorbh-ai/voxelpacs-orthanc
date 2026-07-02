@@ -1,0 +1,5 @@
+{
+  "ServeFolders": {
+    "/orthanc-assets": "/var/lib/orthanc/assets"
+  }
+}

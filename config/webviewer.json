@@ -1,0 +1,10 @@
+{
+  "WebViewer": {
+    "CachePath": "/var/lib/orthanc/cache",
+    "CacheSize": 100,
+    "Threads": 4,
+    "SynchronousZipStream": true,
+    "EnableDownload": true,
+    "EnableExport": true
+  }
+}

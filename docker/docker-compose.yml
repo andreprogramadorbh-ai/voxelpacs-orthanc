@@ -1,0 +1,85 @@
+version: "3.8"
+
+# =============================================================================
+# VOXEL PACS — voxelpacs-orthanc/docker/docker-compose.yml
+#
+# Este Compose contém APENAS o Orthanc.
+# O PostgreSQL é EXTERNO — configurado via variáveis de ambiente no .env
+#
+# SEGURANÇA:
+#   - Porta 8042 (HTTP) apenas para 127.0.0.1 — Nginx faz proxy
+#   - Porta 4242 (DICOM) apenas para 127.0.0.1 — acesso apenas interno
+#
+# VERSÃO FIXA: osimis/orthanc:24.11.3
+# Nunca usar latest em produção.
+# Para atualizar: altere a tag, teste e faça commit.
+#
+# Plugins incluídos na imagem osimis/orthanc:
+#   ✔ DicomWeb
+#   ✔ PostgreSQL Index
+#   ✔ PostgreSQL Storage
+#   ✔ WebViewer
+#   ✔ ModalityWorklists
+#   ✔ ServeFolders
+# =============================================================================
+
+networks:
+  voxelpacs-orthanc:
+    driver: bridge
+    name: voxelpacs-orthanc
+
+services:
+
+  orthanc:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: voxelpacs-orthanc:24.11.3
+    container_name: voxelpacs-orthanc
+    restart: always
+
+    # Todas as variáveis vêm do .env na raiz do projeto
+    env_file:
+      - ../.env
+
+    environment:
+      TZ: ${TIMEZONE:-America/Sao_Paulo}
+
+    volumes:
+      # Storage DICOM — mapeado para o host (backup e migração facilitados)
+      - ${STORAGE_PATH:-../storage}:/var/lib/orthanc/db
+      # Worklists
+      - ../storage/worklists:/var/lib/orthanc/worklists
+      # Cache do WebViewer
+      - ../storage/cache:/var/lib/orthanc/cache
+      # Logs separados por categoria
+      - ../logs:/var/log/orthanc
+
+    ports:
+      # HTTP — APENAS localhost — Nginx faz proxy de /dicom-web e /wado
+      - "127.0.0.1:${ORTHANC_HTTP_PORT:-8042}:${ORTHANC_HTTP_PORT:-8042}"
+      # DICOM C-STORE — APENAS localhost
+      - "127.0.0.1:${ORTHANC_DICOM_PORT:-4242}:${ORTHANC_DICOM_PORT:-4242}"
+
+    networks:
+      - voxelpacs-orthanc
+
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-sf"
+        - "-u"
+        - "${ORTHANC_USERNAME}:${ORTHANC_PASSWORD}"
+        - "http://localhost:${ORTHANC_HTTP_PORT:-8042}/system"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "10"
+        labels: "service=orthanc"

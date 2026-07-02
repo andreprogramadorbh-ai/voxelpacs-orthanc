@@ -1,0 +1,8 @@
+.env
+storage/*
+!storage/.gitkeep
+logs/*
+!logs/.gitkeep
+backups/
+*.tar.gz
+*.sql.gz

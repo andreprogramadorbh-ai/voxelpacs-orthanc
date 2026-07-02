@@ -1,0 +1,16 @@
+{
+  "DicomWeb": {
+    "Enable": true,
+    "Root": "/dicom-web/",
+    "EnableWado": true,
+    "WadoRoot": "/wado",
+    "Ssl": false,
+    "QidoCaseSensitive": false,
+    "Host": "0.0.0.0",
+    "StudiesMetadata": "MainDicomTags",
+    "SeriesMetadata": "MainDicomTags",
+    "PublicRoot": "/dicom-web/",
+    "MetadataWorkerThreadsCount": 4,
+    "EnableMetadataCache": true
+  }
+}

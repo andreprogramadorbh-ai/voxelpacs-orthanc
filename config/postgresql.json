@@ -1,0 +1,17 @@
+{
+  "PostgreSQL": {
+    "EnableIndex": true,
+    "EnableStorage": false,
+    "Host": "${POSTGRES_HOST}",
+    "Port": ${POSTGRES_PORT},
+    "Database": "${POSTGRES_DATABASE}",
+    "Username": "${POSTGRES_USER}",
+    "Password": "${POSTGRES_PASSWORD}",
+    "EnableSsl": false,
+    "Lock": true,
+    "MaximumConnectionRetries": 10,
+    "ConnectionRetryInterval": 5,
+    "TransactionMode": "ReadCommitted",
+    "EnableVerboseLogs": false
+  }
+}
